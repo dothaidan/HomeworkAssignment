@@ -1,0 +1,37 @@
+services:
+  api:
+    build: .
+    container_name: lifeai-api
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql+psycopg2://lifeai:lifeai@db:5432/lifeai
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:16.11-alpine
+    container_name: lifeai-db
+    environment:
+      POSTGRES_DB: lifeai
+      POSTGRES_USER: lifeai
+      POSTGRES_PASSWORD: lifeai
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lifeai -d lifeai"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  pgdata:
+
